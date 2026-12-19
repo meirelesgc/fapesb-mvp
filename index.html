@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo de Geração · Editais Vigentes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">FAPESB</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub">Módulo de Geração de Contratos</span>
+      </div>
+      <div class="user-meta">
+        <span>Perfil: <strong>Gestor FAPESB</strong></span>
+        <span class="tag">Protótipo · v1</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper-bar" aria-label="Etapas do processo">
+    <div class="stepper">
+      <a class="step-item is-active" href="index.html">
+        <span class="step-num">01</span>
+        <span>Editais vigentes</span>
+      </a>
+      <a class="step-item" href="aprovados.html">
+        <span class="step-num">02</span>
+        <span>Projetos aprovados</span>
+      </a>
+      <a class="step-item" href="processamento.html">
+        <span class="step-num">03</span>
+        <span>Processamento</span>
+      </a>
+      <a class="step-item" href="ficha.html">
+        <span class="step-num">04</span>
+        <span>Ficha de contratação</span>
+      </a>
+      <a class="step-item" href="instrumento.html">
+        <span class="step-num">05</span>
+        <span>Instrumento final</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Etapa 01 · Módulo de Geração</div>
+        <h1>Editais vigentes</h1>
+      </div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Resumo operacional">
+      <div class="kpi-cell">
+        <div class="kpi-label">Editais ativos</div>
+        <div class="kpi-value">04</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Projetos aprovados</div>
+        <div class="kpi-value">42</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Em elaboração</div>
+        <div class="kpi-value">11</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Emitidos</div>
+        <div class="kpi-value">18</div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="input-mock">Buscar edital...</span>
+        <span class="select-mock">Situação: Todos</span>
+      </div>
+      <span class="mono" style="color: var(--ink-faint);">4 editais</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Edital</th>
+            <th>Chamada</th>
+            <th>Instrumento</th>
+            <th class="num">Aprovados</th>
+            <th class="num">Orçamento</th>
+            <th>Situação</th>
+            <th style="text-align: right;">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">027/2025</td>
+            <td><div class="cell-title">Inovação em Gestão Pública Digital</div></td>
+            <td>Termo de Outorga</td>
+            <td class="num">08</td>
+            <td class="num">R$ 6.400.000,00</td>
+            <td><span class="tag tag--ok">Homologado</span></td>
+            <td style="text-align: right;">
+              <a class="btn btn--primary" href="aprovados.html">Ver aprovados →</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">019/2025</td>
+            <td><div class="cell-title">Núcleos Emergentes de Pesquisa</div></td>
+            <td>Termo de Outorga</td>
+            <td class="num">14</td>
+            <td class="num">R$ 4.200.000,00</td>
+            <td><span class="tag tag--ok">Homologado</span></td>
+            <td style="text-align: right;">
+              <a class="btn btn--subtle" href="aprovados.html">Ver aprovados →</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">012/2025</td>
+            <td><div class="cell-title">Cadeias Produtivas do Semiárido</div></td>
+            <td>Termo de Outorga</td>
+            <td class="num">12</td>
+            <td class="num">R$ 3.850.000,00</td>
+            <td><span class="tag tag--accent">Em contratação</span></td>
+            <td style="text-align: right;">
+              <a class="btn btn--subtle" href="aprovados.html">Ver aprovados →</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">004/2025</td>
+            <td><div class="cell-title">Infraestrutura em Biotecnologia</div></td>
+            <td>Termo de Outorga</td>
+            <td class="num">08</td>
+            <td class="num">R$ 5.100.000,00</td>
+            <td><span class="tag">Em ajuste</span></td>
+            <td style="text-align: right;">
+              <a class="btn btn--subtle" href="aprovados.html">Ver aprovados →</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

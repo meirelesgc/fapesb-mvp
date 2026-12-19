@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo de Geração · Ficha de Contratação</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">FAPESB</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub">Módulo de Geração de Contratos</span>
+      </div>
+      <div class="user-meta">
+        <span>Perfil: <strong>Gestor FAPESB</strong></span>
+        <span class="tag">Protótipo · v1</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper-bar" aria-label="Etapas do processo">
+    <div class="stepper">
+      <a class="step-item is-done" href="index.html">
+        <span class="step-num">01</span>
+        <span>Editais vigentes</span>
+      </a>
+      <a class="step-item is-done" href="aprovados.html">
+        <span class="step-num">02</span>
+        <span>Projetos aprovados</span>
+      </a>
+      <a class="step-item is-done" href="processamento.html">
+        <span class="step-num">03</span>
+        <span>Processamento</span>
+      </a>
+      <a class="step-item is-active" href="ficha.html">
+        <span class="step-num">04</span>
+        <span>Ficha de contratação</span>
+      </a>
+      <a class="step-item" href="instrumento.html">
+        <span class="step-num">05</span>
+        <span>Instrumento final</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Etapa 04 · Conferência</div>
+        <h1>Ficha de Contratação</h1>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn--subtle" href="processamento.html">← Processamento</a>
+        <a class="btn btn--primary" href="instrumento.html">Gerar minuta →</a>
+      </div>
+    </div>
+
+    <section class="context-strip">
+      <div class="context-item">
+        <div class="context-label">Pedido</div>
+        <div class="context-val mono">12271/2025</div>
+      </div>
+      <div class="context-item">
+        <div class="context-label">Instrumento</div>
+        <div class="context-val">Termo de Outorga</div>
+      </div>
+      <div class="context-item">
+        <div class="context-label">Campos</div>
+        <div class="context-val">08 rastreados</div>
+      </div>
+      <div class="context-item">
+        <div class="context-label">Situação</div>
+        <div class="context-val"><span class="tag tag--accent">Aguardando confirmação</span></div>
+      </div>
+    </section>
+
+    <section class="ficha-section">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Dados coletados e fontes</span>
+        </div>
+        <div class="table-wrap" style="border: none;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 18%;">Campo</th>
+                <th style="width: 28%;">Valor</th>
+                <th style="width: 42%;">Fonte de origem</th>
+                <th style="width: 12%;">Origem</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="cell-title">Executora</div></td>
+                <td>
+                  <div class="cell-title">MYAPPNOW Tecnologia Ltda.</div>
+                  <div class="mono">28.419.502/0001-14</div>
+                </td>
+                <td>
+                  <div class="source-box">
+                    <div class="source-origin">Proposta nº 12271/2025 · Seção 1.2</div>
+                    <div class="source-excerpt">"Proponente executora: MYAPPNOW Tecnologia Ltda..."</div>
+                  </div>
+                </td>
+                <td><span class="confidence">99% · Direto</span></td>
+              </tr>
+
+              <tr>
+                <td><div class="cell-title">ICT Parceira</div></td>
+                <td><div class="cell-title">UESC</div></td>
+                <td>
+                  <div class="source-box">
+                    <div class="source-origin">Proposta nº 12271/2025 · Seção 2.1</div>
+                    <div class="source-excerpt">"ICT parceira: Universidade Estadual de Santa Cruz..."</div>
+                  </div>
+                </td>
+                <td><span class="confidence">98% · Extraído</span></td>
+              </tr>
+
+              <tr>
+                <td><div class="cell-title">Objeto</div></td>
+                <td><div class="cell-title">Módulo de Monitoramento (Contratos 4.0)</div></td>
+                <td>
+                  <div class="source-box">
+                    <div class="source-origin">Edital 027/2025 (5.1.3.2) + Proposta (p. 2)</div>
+                    <div class="source-excerpt">"Monitoramento físico-financeiro e geração de instrumentos..."</div>
+                  </div>
+                </td>
+                <td><span class="confidence">96% · Extraído</span></td>
+              </tr>
+
+              <tr>
+                <td><div class="cell-title">Valor global</div></td>
+                <td><div class="cell-title mono">R$ 1.485.000,00</div></td>
+                <td>
+                  <div class="source-box">
+                    <div class="source-origin">Orçamento Aprovado · Rodada 2</div>
+                    <div class="source-excerpt">"Total aprovado após ajuste: R$ 1.485.000,00."</div>
+                  </div>
+                </td>
+                <td><span class="confidence">100% · Cálculo</span></td>
+              </tr>
+
+              <tr>
+                <td><div class="cell-title">Contrapartida</div></td>
+                <td><div class="cell-title mono">R$ 148.500,00 (10%)</div></td>
+                <td>
+                  <div class="source-box">
+                    <div class="source-origin">Edital 027/2025 (6.4) + Orçamento</div>
+                    <div class="source-excerpt">"Contrapartida mínima de 10% sobre o fomento..."</div>
+                  </div>
+                </td>
+                <td><span class="confidence">100% · Cálculo</span></td>
+              </tr>
+
+              <tr>
+                <td><div class="cell-title">Vigência</div></td>
+                <td><div class="cell-title">24 meses · 4 parcelas</div></td>
+                <td>
+                  <div class="source-box">
+                    <div class="source-origin">Edital 027/2025 (Anexo II) + Proposta (p. 14)</div>
+                    <div class="source-excerpt">"Prazo de execução de até 24 meses..."</div>
+                  </div>
+                </td>
+                <td><span class="confidence">97% · Extraído</span></td>
+              </tr>
+
+              <tr>
+                <td><div class="cell-title">Base legal</div></td>
+                <td><div class="cell-title">Lei 10.973/2004 e Lei BA 14.315/2021</div></td>
+                <td>
+                  <div class="source-box">
+                    <div class="source-origin">Base Normativa v2025.3 + Preâmbulo</div>
+                    <div class="source-excerpt">"Legislação estadual de incentivo à inovação..."</div>
+                  </div>
+                </td>
+                <td><span class="confidence">100% · Norma</span></td>
+              </tr>
+
+              <tr>
+                <td><div class="cell-title">SEI e Empenho</div></td>
+                <td>
+                  <div class="cell-title mono">SEI 084.0512.2026.0001428-91</div>
+                  <div class="mono">NE 2026NE000842 · Dot. 28.301</div>
+                </td>
+                <td>
+                  <div class="source-box">
+                    <div class="source-origin">Informado pelo Gestor FAPESB</div>
+                    <div class="source-excerpt">"Autorização Diretoria (Ata 44/2026) e reserva..."</div>
+                  </div>
+                </td>
+                <td><span class="confidence">100% · Gestor</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo de Geração · Projetos Aprovados</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">FAPESB</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub">Módulo de Geração de Contratos</span>
+      </div>
+      <div class="user-meta">
+        <span>Perfil: <strong>Gestor FAPESB</strong></span>
+        <span class="tag">Protótipo · v1</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper-bar" aria-label="Etapas do processo">
+    <div class="stepper">
+      <a class="step-item is-done" href="index.html">
+        <span class="step-num">01</span>
+        <span>Editais vigentes</span>
+      </a>
+      <a class="step-item is-active" href="aprovados.html">
+        <span class="step-num">02</span>
+        <span>Projetos aprovados</span>
+      </a>
+      <a class="step-item" href="processamento.html">
+        <span class="step-num">03</span>
+        <span>Processamento</span>
+      </a>
+      <a class="step-item" href="ficha.html">
+        <span class="step-num">04</span>
+        <span>Ficha de contratação</span>
+      </a>
+      <a class="step-item" href="instrumento.html">
+        <span class="step-num">05</span>
+        <span>Instrumento final</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Etapa 02 · Edital nº 027/2025</div>
+        <h1>Projetos aprovados</h1>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn--subtle" href="index.html">← Editais</a>
+      </div>
+    </div>
+
+    <section class="context-strip" aria-label="Dados do edital selecionado">
+      <div class="context-item">
+        <div class="context-label">Edital</div>
+        <div class="context-val mono">027/2025</div>
+      </div>
+      <div class="context-item">
+        <div class="context-label">Instrumento</div>
+        <div class="context-val">Termo de Outorga</div>
+      </div>
+      <div class="context-item">
+        <div class="context-label">Base normativa</div>
+        <div class="context-val">Versão 2025.3</div>
+      </div>
+      <div class="context-item">
+        <div class="context-label">Vigência máxima</div>
+        <div class="context-val">24 meses</div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="input-mock">Filtrar projeto ou proponente...</span>
+        <span class="select-mock">Orçamento: Aprovado</span>
+      </div>
+      <span class="mono" style="color: var(--ink-faint);">4 projetos</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Projeto</th>
+            <th>Proponente · ICT</th>
+            <th class="num">Valor aprovado</th>
+            <th>Orçamento</th>
+            <th style="text-align: right;">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">12271/2025</td>
+            <td><div class="cell-title">Módulo de Monitoramento Contratos 4.0</div></td>
+            <td>
+              <div class="cell-title">MYAPPNOW Tecnologia Ltda.</div>
+              <div class="cell-desc">UESC</div>
+            </td>
+            <td class="num">R$ 1.485.000,00</td>
+            <td><span class="tag tag--ok">Aprovado</span></td>
+            <td style="text-align: right;">
+              <a class="btn btn--primary" href="processamento.html">Iniciar →</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">12284/2025</td>
+            <td><div class="cell-title">Triagem e Avaliação de Propostas</div></td>
+            <td>
+              <div class="cell-title">Núcleo Bahia Sistemas S.A.</div>
+              <div class="cell-desc">UNEB</div>
+            </td>
+            <td class="num">R$ 1.320.000,00</td>
+            <td><span class="tag tag--ok">Aprovado</span></td>
+            <td style="text-align: right;">
+              <a class="btn btn--subtle" href="processamento.html">Iniciar →</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">12302/2025</td>
+            <td><div class="cell-title">Observatório de Indicadores CT&amp;I</div></td>
+            <td>
+              <div class="cell-title">DataSertão Pesquisa Aplicada</div>
+              <div class="cell-desc">UEFS</div>
+            </td>
+            <td class="num">R$ 890.000,00</td>
+            <td><span class="tag tag--ok">Aprovado</span></td>
+            <td style="text-align: right;">
+              <a class="btn btn--subtle" href="processamento.html">Iniciar →</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">12319/2025</td>
+            <td><div class="cell-title">Automação de Prestação de Contas</div></td>
+            <td>
+              <div class="cell-title">Veritas Gov Soluções Ltda.</div>
+              <div class="cell-desc">UESB</div>
+            </td>
+            <td class="num">R$ 745.000,00</td>
+            <td><span class="tag tag--warn">Em ajuste</span></td>
+            <td style="text-align: right;">
+              <a class="btn btn--subtle" href="processamento.html">Visualizar →</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
