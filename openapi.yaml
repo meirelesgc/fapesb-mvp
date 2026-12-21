@@ -1,0 +1,919 @@
+openapi: 3.0.3
+info:
+  title: API do Módulo de Geração de Instrumentos · FAPESB (PoC v2)
+  version: 0.3.0-draft
+  description: >
+    Especificação preliminar alinhada ao protótipo v2 e ao Padrão de Desenvolvimento v0.1.
+    Utiliza recursos em kebab-case, campos em snake_case, identificadores UUIDv7,
+    metadados padronizados, erros RFC 9457 e Idempotency-Key para ações assíncronas.
+servers:
+  - url: https://{servidor}/api/v1
+    description: Ambiente da PoC (BFF FastAPI)
+    variables:
+      servidor:
+        default: laboratorio-poc.fapesb.local
+
+tags:
+  - name: Autenticacao
+    description: Sessão BFF e perfil do gestor
+  - name: Editais
+    description: Consulta de editais vigentes e projetos aprovados
+  - name: Instrumentos
+    description: Abertura do fluxo de geração do instrumento
+  - name: Ficha e Extracao
+    description: Leitura progressiva das fontes, conferência e validação da Ficha
+  - name: Minuta
+    description: Geração determinística, conferência e aprovação do instrumento final
+
+security:
+  - sessao_bff: []
+
+paths:
+  /auth/login:
+    post:
+      operationId: autenticar_gestor
+      summary: Autentica o gestor e cria cookie de sessão
+      description: Na PoC aceita credencial de teste; em produção delega ao Keycloak (OIDC).
+      tags: [Autenticacao]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredencialLogin'
+      responses:
+        '200':
+          description: Sessão iniciada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessaoUsuario'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+
+  /auth/logout:
+    post:
+      operationId: encerrar_sessao
+      summary: Encerra a sessão BFF do usuário
+      tags: [Autenticacao]
+      responses:
+        '204':
+          description: Sessão encerrada
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+
+  /auth/sessao:
+    get:
+      operationId: obter_sessao
+      summary: Retorna os dados da sessão corrente
+      tags: [Autenticacao]
+      responses:
+        '200':
+          description: Sessão válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessaoUsuario'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+
+  /editais:
+    get:
+      operationId: listar_editais
+      summary: Lista editais vigentes e contadores operacionais
+      tags: [Editais]
+      parameters:
+        - name: busca
+          in: query
+          schema:
+            type: string
+          description: Filtro por número ou título da chamada
+        - name: situacao
+          in: query
+          schema:
+            type: string
+            enum: [todos, homologado, em_analise]
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/TamanhoPagina'
+        - $ref: '#/components/parameters/OrdenarPor'
+        - $ref: '#/components/parameters/Ordem'
+      responses:
+        '200':
+          description: Lista paginada de editais
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaEditais'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+
+  /editais/{edital_id}:
+    get:
+      operationId: obter_edital
+      summary: Obtém os metadados e regras vigentes do edital
+      tags: [Editais]
+      parameters:
+        - $ref: '#/components/parameters/EditalId'
+      responses:
+        '200':
+          description: Edital encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditalDetalhe'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /editais/{edital_id}/projetos-aprovados:
+    get:
+      operationId: listar_projetos_aprovados
+      summary: Lista os projetos aprovados do edital selecionado
+      tags: [Editais]
+      parameters:
+        - $ref: '#/components/parameters/EditalId'
+        - name: busca
+          in: query
+          schema:
+            type: string
+        - name: situacao_orcamento
+          in: query
+          schema:
+            type: string
+            enum: [todos, aprovado, em_ajuste]
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/TamanhoPagina'
+      responses:
+        '200':
+          description: Lista paginada de projetos aprovados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaProjetosAprovados'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /instrumentos:
+    post:
+      operationId: iniciar_instrumento
+      summary: Inicia o processo de geração para um projeto aprovado
+      tags: [Instrumentos]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstrumentoCreate'
+      responses:
+        '201':
+          description: Instrumento criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstrumentoResumo'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '409':
+          $ref: '#/components/responses/Conflito'
+        '422':
+          $ref: '#/components/responses/RegraNegocio'
+
+  /instrumentos/{instrumento_id}/ficha/extrair:
+    post:
+      operationId: extrair_ficha
+      summary: Dispara ou reexecuta a extração progressiva das fontes
+      tags: [Ficha e Extracao]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Extração enfileirada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusExtracao'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /instrumentos/{instrumento_id}/ficha/extracao-status:
+    get:
+      operationId: consultar_status_extracao
+      summary: Consulta o progresso das fontes e os campos extraídos até o momento
+      tags: [Ficha e Extracao]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+      responses:
+        '200':
+          description: Estado corrente da extração
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusExtracao'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /instrumentos/{instrumento_id}/ficha:
+    get:
+      operationId: obter_ficha
+      summary: Obtém a Ficha com valores, origem, trecho literal e validação
+      tags: [Ficha e Extracao]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+      responses:
+        '200':
+          description: Ficha completa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FichaResponse'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /instrumentos/{instrumento_id}/ficha/campos/{chave}:
+    patch:
+      operationId: atualizar_campo_ficha
+      summary: Corrige, confirma ou informa manualmente um campo da Ficha
+      tags: [Ficha e Extracao]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+        - name: chave
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Chave do campo em ficha-campos.json
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampoFichaUpdate'
+      responses:
+        '200':
+          description: Campo atualizado e revalidado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampoFicha'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '422':
+          $ref: '#/components/responses/RegraNegocio'
+
+  /instrumentos/{instrumento_id}/ficha/validar:
+    post:
+      operationId: validar_ficha
+      summary: Confirma e congela a versão da Ficha após zerar bloqueios
+      tags: [Ficha e Extracao]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+      responses:
+        '200':
+          description: Ficha validada e congelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FichaResponse'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '409':
+          $ref: '#/components/responses/Conflito'
+        '422':
+          $ref: '#/components/responses/RegraNegocio'
+
+  /instrumentos/{instrumento_id}/gerar-minuta:
+    post:
+      operationId: gerar_minuta
+      summary: Gera a minuta preenchida a partir da Ficha congelada
+      tags: [Minuta]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      responses:
+        '202':
+          description: Geração da minuta iniciada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MinutaResponse'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '409':
+          $ref: '#/components/responses/Conflito'
+        '422':
+          $ref: '#/components/responses/RegraNegocio'
+
+  /instrumentos/{instrumento_id}/minutas/atual:
+    get:
+      operationId: obter_minuta_atual
+      summary: Obtém o instrumento final gerado, conformidade e versões
+      tags: [Minuta]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+      responses:
+        '200':
+          description: Minuta e relatório de conformidade
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MinutaResponse'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /instrumentos/{instrumento_id}/enviar-procuradoria:
+    post:
+      operationId: enviar_procuradoria
+      summary: Encaminha a minuta conferida para análise da Procuradoria
+      tags: [Minuta]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Minuta encaminhada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MinutaResponse'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /instrumentos/{instrumento_id}/aprovar:
+    post:
+      operationId: aprovar_instrumento
+      summary: Aprova a minuta final do instrumento
+      tags: [Minuta]
+      parameters:
+        - $ref: '#/components/parameters/InstrumentoId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Instrumento aprovado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstrumentoResumo'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+components:
+  securitySchemes:
+    sessao_bff:
+      type: apiKey
+      in: cookie
+      name: fapesb_session
+      description: Cookie de sessão httpOnly mantido pelo BFF (Keycloak OIDC).
+
+  parameters:
+    EditalId:
+      name: edital_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    InstrumentoId:
+      name: instrumento_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Pagina:
+      name: pagina
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    TamanhoPagina:
+      name: tamanho_pagina
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    OrdenarPor:
+      name: ordenar_por
+      in: query
+      schema:
+        type: string
+    Ordem:
+      name: ordem
+      in: query
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: asc
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKeyRequired:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    NaoAutorizado:
+      description: Sessão ausente ou expirada
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NaoEncontrado:
+      description: Recurso não encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflito:
+      description: Transição de estado não permitida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    RegraNegocio:
+      description: Regra de negócio não atendida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+  schemas:
+    ProblemDetails:
+      type: object
+      description: Erro padronizado conforme RFC 9457
+      required: [type, title, status, codigo_erro]
+      properties:
+        type:
+          type: string
+          format: uri
+          example: https://contratos40.fapesb.ba.gov.br/erros/validacao-ficha
+        title:
+          type: string
+          example: Ficha possui pendências impeditivas
+        status:
+          type: integer
+          example: 422
+        detail:
+          type: string
+        instance:
+          type: string
+        codigo_erro:
+          type: string
+          example: MSG-024
+        detalhes:
+          type: object
+          additionalProperties: true
+
+    MetadadosLista:
+      type: object
+      description: Metadados padrão de consultas e lotes
+      required: [gerado_em, versao_esquema, sistema_origem]
+      properties:
+        lote_id:
+          type: string
+          format: uuid
+        gerado_em:
+          type: string
+          format: date-time
+        versao_esquema:
+          type: string
+          example: 0.3.0
+        sistema_origem:
+          type: string
+          example: modulo-geracao-bff
+        request_id:
+          type: string
+          format: uuid
+
+    MetadadosOperacao:
+      type: object
+      description: Metadados de rastreabilidade da extração ou geração (REQ-089)
+      required: [versao_regras, gerado_em]
+      properties:
+        modelo:
+          type: string
+          nullable: true
+          example: Qwen3.5-4B
+        instrucao:
+          type: string
+          nullable: true
+          example: PRM-001@0.1.0
+        base_normativa:
+          type: string
+          nullable: true
+          example: v2025.3
+        config_campos:
+          type: string
+          example: ficha-campos@0.2.0
+        versao_regras:
+          type: string
+          example: VRF@0.1.0
+        fontes:
+          type: array
+          items:
+            type: string
+        duracao_ms:
+          type: integer
+          example: 3400
+        gerado_em:
+          type: string
+          format: date-time
+        trace_id:
+          type: string
+
+    Paginacao:
+      type: object
+      required: [pagina, tamanho_pagina, total]
+      properties:
+        pagina:
+          type: integer
+        tamanho_pagina:
+          type: integer
+        total:
+          type: integer
+
+    CredencialLogin:
+      type: object
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+          format: email
+        senha:
+          type: string
+          format: password
+
+    SessaoUsuario:
+      type: object
+      required: [usuario_id, nome, perfil]
+      properties:
+        usuario_id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+        perfil:
+          type: string
+          enum: [gestor_fapesb, procuradoria, proponente]
+
+    EditalResumo:
+      type: object
+      required: [id, numero, chamada, tipo_instrumento, aprovados, orcamento, situacao]
+      properties:
+        id:
+          type: string
+          format: uuid
+        numero:
+          type: string
+          example: 027/2025
+        chamada:
+          type: string
+        tipo_instrumento:
+          type: string
+          example: Termo de Outorga
+        aprovados:
+          type: integer
+        orcamento:
+          type: number
+          format: double
+        situacao:
+          type: string
+          enum: [homologado, em_analise]
+
+    ListaEditais:
+      type: object
+      required: [metadados, contadores, itens, paginacao]
+      properties:
+        metadados:
+          $ref: '#/components/schemas/MetadadosLista'
+        contadores:
+          type: object
+          properties:
+            editais_ativos:
+              type: integer
+            projetos_aprovados:
+              type: integer
+            em_elaboracao:
+              type: integer
+            emitidos:
+              type: integer
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/EditalResumo'
+        paginacao:
+          $ref: '#/components/schemas/Paginacao'
+
+    EditalDetalhe:
+      type: object
+      required: [metadados, id, numero, chamada, tipo_instrumento, base_normativa, vigencia_maxima_meses]
+      properties:
+        metadados:
+          $ref: '#/components/schemas/MetadadosLista'
+        id:
+          type: string
+          format: uuid
+        numero:
+          type: string
+        chamada:
+          type: string
+        tipo_instrumento:
+          type: string
+        base_normativa:
+          type: string
+        vigencia_maxima_meses:
+          type: integer
+
+    ProjetoAprovadoResumo:
+      type: object
+      required: [projeto_id, numero_pedido, titulo, proponente, valor_aprovado, situacao_orcamento]
+      properties:
+        projeto_id:
+          type: string
+          format: uuid
+        numero_pedido:
+          type: string
+          example: 12271/2025
+        titulo:
+          type: string
+        proponente:
+          type: string
+        ict_parceira:
+          type: string
+          nullable: true
+        valor_aprovado:
+          type: number
+          format: double
+        situacao_orcamento:
+          type: string
+          enum: [aprovado, em_ajuste]
+        instrumento_id:
+          type: string
+          format: uuid
+          nullable: true
+
+    ListaProjetosAprovados:
+      type: object
+      required: [metadados, itens, paginacao]
+      properties:
+        metadados:
+          $ref: '#/components/schemas/MetadadosLista'
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjetoAprovadoResumo'
+        paginacao:
+          $ref: '#/components/schemas/Paginacao'
+
+    InstrumentoCreate:
+      type: object
+      required: [edital_id, projeto_id]
+      properties:
+        edital_id:
+          type: string
+          format: uuid
+        projeto_id:
+          type: string
+          format: uuid
+
+    InstrumentoResumo:
+      type: object
+      required: [metadados, id, numero_pedido, tipo_instrumento, situacao]
+      properties:
+        metadados:
+          $ref: '#/components/schemas/MetadadosOperacao'
+        id:
+          type: string
+          format: uuid
+        numero_pedido:
+          type: string
+        tipo_instrumento:
+          type: string
+        situacao:
+          type: string
+          enum:
+            - iniciado
+            - extraindo_fontes
+            - ficha_em_conferencia
+            - ficha_validada
+            - minuta_gerada
+            - em_analise_procuradoria
+            - aprovado
+
+    FonteExtracao:
+      type: object
+      required: [codigo, nome, tipo, situacao]
+      properties:
+        codigo:
+          type: string
+          example: edital_027_2025
+        nome:
+          type: string
+          example: Edital nº 027/2025
+        tipo:
+          type: string
+          enum: [pdf, json, tabela, norma]
+        situacao:
+          type: string
+          enum: [aguardando, lendo, concluido, erro]
+
+    ValidacaoCampo:
+      type: object
+      required: [regra, ok]
+      properties:
+        regra:
+          type: string
+          example: trecho_literal_verificado
+        ok:
+          type: boolean
+        mensagem:
+          type: string
+
+    CampoFicha:
+      type: object
+      required: [chave, rotulo, valor, metodo, status, documento, confianca]
+      properties:
+        chave:
+          type: string
+          example: executora_cnpj
+        rotulo:
+          type: string
+          example: Executora
+        valor:
+          type: string
+        metodo:
+          type: string
+          enum: [api, regex, llm, calculo, norma, gestor]
+        status:
+          type: string
+          enum: [pronto, revisar, bloqueado]
+        documento:
+          type: string
+          example: Proposta nº 12271/2025
+        localizacao:
+          type: string
+          example: Seção 1.2 · Página 2
+        trecho_origem:
+          type: string
+          nullable: true
+        confianca:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+        divergente:
+          type: boolean
+        valor_estruturado:
+          type: string
+          nullable: true
+        validacao:
+          $ref: '#/components/schemas/ValidacaoCampo'
+
+    CampoFichaUpdate:
+      type: object
+      required: [valor]
+      properties:
+        valor:
+          type: string
+        justificativa:
+          type: string
+
+    StatusExtracao:
+      type: object
+      required: [metadados, situacao, progresso_percentual, total_campos, campos_extraidos, fontes, campos]
+      properties:
+        metadados:
+          $ref: '#/components/schemas/MetadadosOperacao'
+        situacao:
+          type: string
+          enum: [em_andamento, concluida, falha]
+        progresso_percentual:
+          type: integer
+          minimum: 0
+          maximum: 100
+        total_campos:
+          type: integer
+        campos_extraidos:
+          type: integer
+        fontes:
+          type: array
+          items:
+            $ref: '#/components/schemas/FonteExtracao'
+        campos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampoFicha'
+
+    FichaResponse:
+      type: object
+      required: [metadados, instrumento_id, versao, situacao, campos]
+      properties:
+        metadados:
+          $ref: '#/components/schemas/MetadadosOperacao'
+        instrumento_id:
+          type: string
+          format: uuid
+        versao:
+          type: integer
+        situacao:
+          type: string
+          enum: [extraida, em_conferencia, validada, substituida]
+        campos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampoFicha'
+        validada_por:
+          type: string
+          format: uuid
+          nullable: true
+        validada_em:
+          type: string
+          format: date-time
+          nullable: true
+
+    AchadoConformidade:
+      type: object
+      required: [regra, classificacao, descricao, situacao]
+      properties:
+        regra:
+          type: string
+          example: VRF-001
+        classificacao:
+          type: string
+          enum: [impeditiva, alerta]
+        clausula:
+          type: string
+        descricao:
+          type: string
+        situacao:
+          type: string
+          enum: [ok, aberto, resolvido, dispensado]
+
+    MinutaResponse:
+      type: object
+      required: [metadados, minuta_id, versao, situacao, texto_html, achados]
+      properties:
+        metadados:
+          $ref: '#/components/schemas/MetadadosOperacao'
+        minuta_id:
+          type: string
+          format: uuid
+        versao:
+          type: string
+          example: v1.0
+        situacao:
+          type: string
+          enum: [gerada, bloqueada, em_revisao, em_analise_procuradoria, aprovada]
+        texto_html:
+          type: string
+        sha256:
+          type: string
+        achados:
+          type: array
+          items:
+            $ref: '#/components/schemas/AchadoConformidade'
+        historico_versoes:
+          type: array
+          items:
+            type: object
+            properties:
+              versao:
+                type: string
+              gerada_em:
+                type: string
+                format: date-time
+              autor:
+                type: string

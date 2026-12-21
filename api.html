@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo de Geração · Especificação da API</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .redoc-wrap {
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">FAPESB</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub">Especificação da API · OpenAPI 3.0</span>
+      </div>
+      <div class="user-meta">
+        <a class="logout-link" href="index.html">← Voltar ao protótipo</a>
+        <a class="logout-link" href="diagrama-fluxo.html">Diagramas</a>
+        <span class="tag">Protótipo · v2</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="redoc-wrap">
+    <redoc spec-url="openapi.yaml" hide-download-button="false" expand-responses="200,202"></redoc>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/redoc@2.2.0/bundles/redoc.standalone.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo de Geração · Coleta e Extração</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .diagram-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px;
+      overflow-x: auto;
+    }
+    .diagram-frame img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">FAPESB</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub">Diagramas de Processo</span>
+      </div>
+      <div class="user-meta">
+        <a class="logout-link" href="index.html">← Protótipo</a>
+        <a class="logout-link" href="api.html">API</a>
+        <span class="tag">Protótipo · v2</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Diagrama 02 · Processamento Documental</div>
+        <h1>Coleta e extração da ficha</h1>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn--subtle" href="diagrama-fluxo.html">Fluxo geral</a>
+        <a class="btn btn--primary" href="diagrama-coleta.html">Coleta e extração</a>
+        <a class="btn" href="coleta-extracao-ficha.svg" target="_blank">Abrir SVG →</a>
+      </div>
+    </div>
+
+    <div class="diagram-frame">
+      <img src="coleta-extracao-ficha.svg" alt="Diagrama de Coleta e Extração da Ficha" />
+    </div>
+  </main>
+</body>
+</html>
