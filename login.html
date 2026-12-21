@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo de Geração · Acesso</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-page">
+  <main class="login-card" aria-label="Acesso ao sistema">
+    <div class="login-header">
+      <div class="login-brand">
+        <span class="brand-mark">FAPESB</span>
+        <span class="tag">Protótipo · v2</span>
+      </div>
+      <h1>Módulo de Geração</h1>
+      <p class="login-sub">Acesso restrito a gestores credenciados.</p>
+    </div>
+
+    <form class="login-form" action="index.html" method="get">
+      <div class="field-group">
+        <label class="field-label" for="email">E-mail institucional</label>
+        <input class="field-input" id="email" name="email" type="email" value="gestor@fapesb.ba.gov.br" required />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="senha">Senha</label>
+        <input class="field-input" id="senha" name="senha" type="password" value="••••••••••••" required />
+      </div>
+
+      <button class="btn btn--primary login-submit" type="submit">Entrar no módulo →</button>
+    </form>
+
+    <div class="login-footer">
+      <span>Contratos 4.0</span>
+      <span>Ambiente de demonstração</span>
+    </div>
+  </main>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Módulo de Geração · Ficha de Contratação</title>
+  <title>Módulo de Geração · Ficha e Extração</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -16,7 +16,8 @@
       </div>
       <div class="user-meta">
         <span>Perfil: <strong>Gestor FAPESB</strong></span>
-        <span class="tag">Protótipo · v1</span>
+        <span class="tag">Protótipo · v2</span>
+        <a class="logout-link" href="login.html">Sair</a>
       </div>
     </div>
   </header>
@@ -31,16 +32,12 @@
         <span class="step-num">02</span>
         <span>Projetos aprovados</span>
       </a>
-      <a class="step-item is-done" href="processamento.html">
-        <span class="step-num">03</span>
-        <span>Processamento</span>
-      </a>
       <a class="step-item is-active" href="ficha.html">
-        <span class="step-num">04</span>
-        <span>Ficha de contratação</span>
+        <span class="step-num">03</span>
+        <span>Ficha e extração</span>
       </a>
       <a class="step-item" href="instrumento.html">
-        <span class="step-num">05</span>
+        <span class="step-num">04</span>
         <span>Instrumento final</span>
       </a>
     </div>
@@ -49,12 +46,13 @@
   <main class="container">
     <div class="page-header">
       <div>
-        <div class="eyebrow">Etapa 04 · Conferência</div>
+        <div class="eyebrow">Etapa 03 · Extração e Conferência</div>
         <h1>Ficha de Contratação</h1>
       </div>
       <div class="header-actions">
-        <a class="btn btn--subtle" href="processamento.html">← Processamento</a>
-        <a class="btn btn--primary" href="instrumento.html">Gerar minuta →</a>
+        <a class="btn btn--subtle" href="aprovados.html">← Aprovados</a>
+        <button class="btn" id="replay-btn" type="button">Reexecutar extração</button>
+        <a class="btn btn--primary is-disabled" id="next-btn" href="instrumento.html">Gerar minuta →</a>
       </div>
     </div>
 
@@ -68,137 +66,357 @@
         <div class="context-val">Termo de Outorga</div>
       </div>
       <div class="context-item">
-        <div class="context-label">Campos</div>
-        <div class="context-val">08 rastreados</div>
+        <div class="context-label">Campos extraídos</div>
+        <div class="context-val mono" id="fields-counter">00 / 08</div>
       </div>
       <div class="context-item">
         <div class="context-label">Situação</div>
-        <div class="context-val"><span class="tag tag--accent">Aguardando confirmação</span></div>
+        <div class="context-val"><span class="tag tag--accent" id="overall-status">Extraindo fontes...</span></div>
       </div>
     </section>
 
-    <section class="ficha-section">
+    <section class="extraction-panel" aria-label="Leitura das fontes">
+      <div class="extraction-head">
+        <span class="panel-title">Extração das fontes</span>
+        <span class="mono" id="extraction-timer" style="color: var(--ink-faint);">Em andamento...</span>
+      </div>
+      <div class="extraction-progress-track">
+        <div class="extraction-progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="sources-strip">
+        <div class="source-chip" data-source="0">
+          <span class="source-chip-name">Edital nº 027/2025</span>
+          <span class="tag">Aguardando</span>
+        </div>
+        <div class="source-chip" data-source="1">
+          <span class="source-chip-name">Proposta nº 12271/2025</span>
+          <span class="tag">Aguardando</span>
+        </div>
+        <div class="source-chip" data-source="2">
+          <span class="source-chip-name">Orçamento Aprovado</span>
+          <span class="tag">Aguardando</span>
+        </div>
+        <div class="source-chip" data-source="3">
+          <span class="source-chip-name">Base Normativa v2025.3</span>
+          <span class="tag">Aguardando</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ficha-workspace">
       <div class="panel">
         <div class="panel-header">
-          <span class="panel-title">Dados coletados e fontes</span>
+          <span class="panel-title">Campos da Ficha</span>
+          <span class="mono" style="color: var(--ink-faint);">Clique em um campo para ver os detalhes</span>
         </div>
         <div class="table-wrap" style="border: none;">
           <table>
             <thead>
               <tr>
-                <th style="width: 18%;">Campo</th>
-                <th style="width: 28%;">Valor</th>
-                <th style="width: 42%;">Fonte de origem</th>
-                <th style="width: 12%;">Origem</th>
+                <th style="width: 24%;">Campo</th>
+                <th style="width: 44%;">Valor</th>
+                <th style="width: 18%;">Origem</th>
+                <th style="width: 14%;">Status</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
+            <tbody id="ficha-tbody">
+              <tr class="ficha-row"
+                  data-source="1"
+                  data-campo="Executora"
+                  data-valor="MYAPPNOW Tecnologia Ltda. (28.419.502/0001-14)"
+                  data-metodo="Cadastro estruturado"
+                  data-doc="Proposta nº 12271/2025"
+                  data-local="Seção 1.2 · Identificação"
+                  data-trecho="Proponente executora: MYAPPNOW Tecnologia Ltda., inscrita no CNPJ sob o nº 28.419.502/0001-14."
+                  data-confianca="99%"
+                  data-validacao="Conferido com cadastro oficial">
                 <td><div class="cell-title">Executora</div></td>
                 <td>
                   <div class="cell-title">MYAPPNOW Tecnologia Ltda.</div>
                   <div class="mono">28.419.502/0001-14</div>
                 </td>
-                <td>
-                  <div class="source-box">
-                    <div class="source-origin">Proposta nº 12271/2025 · Seção 1.2</div>
-                    <div class="source-excerpt">"Proponente executora: MYAPPNOW Tecnologia Ltda..."</div>
-                  </div>
-                </td>
                 <td><span class="confidence">99% · Direto</span></td>
+                <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
-              <tr>
+              <tr class="ficha-row"
+                  data-source="1"
+                  data-campo="ICT Parceira"
+                  data-valor="UESC — Universidade Estadual de Santa Cruz"
+                  data-metodo="Extração documental (IA)"
+                  data-doc="Proposta nº 12271/2025"
+                  data-local="Seção 2.1 · Página 3"
+                  data-trecho="ICT parceira: Universidade Estadual de Santa Cruz (UESC), atuando como instituição científica vinculada."
+                  data-confianca="98%"
+                  data-validacao="Trecho literal verificado no documento">
                 <td><div class="cell-title">ICT Parceira</div></td>
                 <td><div class="cell-title">UESC</div></td>
-                <td>
-                  <div class="source-box">
-                    <div class="source-origin">Proposta nº 12271/2025 · Seção 2.1</div>
-                    <div class="source-excerpt">"ICT parceira: Universidade Estadual de Santa Cruz..."</div>
-                  </div>
-                </td>
                 <td><span class="confidence">98% · Extraído</span></td>
+                <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
-              <tr>
+              <tr class="ficha-row"
+                  data-source="0"
+                  data-campo="Objeto"
+                  data-valor="Módulo de Monitoramento (Contratos 4.0)"
+                  data-metodo="Extração documental (IA)"
+                  data-doc="Edital 027/2025 + Proposta 12271/2025"
+                  data-local="Item 5.1.3.2 · Página 2"
+                  data-trecho="Desenvolvimento de módulo para monitoramento físico-financeiro e geração de instrumentos contratuais."
+                  data-confianca="96%"
+                  data-validacao="Consistente entre Edital e Proposta">
                 <td><div class="cell-title">Objeto</div></td>
                 <td><div class="cell-title">Módulo de Monitoramento (Contratos 4.0)</div></td>
-                <td>
-                  <div class="source-box">
-                    <div class="source-origin">Edital 027/2025 (5.1.3.2) + Proposta (p. 2)</div>
-                    <div class="source-excerpt">"Monitoramento físico-financeiro e geração de instrumentos..."</div>
-                  </div>
-                </td>
                 <td><span class="confidence">96% · Extraído</span></td>
+                <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
-              <tr>
+              <tr class="ficha-row"
+                  data-source="2"
+                  data-campo="Valor global"
+                  data-valor="R$ 1.485.000,00"
+                  data-metodo="Planilha estruturada"
+                  data-doc="Orçamento Aprovado · Rodada 2"
+                  data-local="Quadro resumo · Linha 14"
+                  data-trecho="Total aprovado após ajuste técnico-financeiro: R$ 1.485.000,00."
+                  data-confianca="100%"
+                  data-validacao="Precedência aplicada (Orçamento aprovado)">
                 <td><div class="cell-title">Valor global</div></td>
                 <td><div class="cell-title mono">R$ 1.485.000,00</div></td>
-                <td>
-                  <div class="source-box">
-                    <div class="source-origin">Orçamento Aprovado · Rodada 2</div>
-                    <div class="source-excerpt">"Total aprovado após ajuste: R$ 1.485.000,00."</div>
-                  </div>
-                </td>
                 <td><span class="confidence">100% · Cálculo</span></td>
+                <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
-              <tr>
+              <tr class="ficha-row"
+                  data-source="2"
+                  data-campo="Contrapartida"
+                  data-valor="R$ 148.500,00 (10%)"
+                  data-metodo="Cálculo determinístico"
+                  data-doc="Edital 027/2025 + Orçamento"
+                  data-local="Cláusula 6.4 · Anexo financeiro"
+                  data-trecho="Contrapartida financeira mínima de 10% sobre o valor total do fomento aprovado."
+                  data-confianca="100%"
+                  data-validacao="Regra do edital aplicada sobre o valor global">
                 <td><div class="cell-title">Contrapartida</div></td>
                 <td><div class="cell-title mono">R$ 148.500,00 (10%)</div></td>
-                <td>
-                  <div class="source-box">
-                    <div class="source-origin">Edital 027/2025 (6.4) + Orçamento</div>
-                    <div class="source-excerpt">"Contrapartida mínima de 10% sobre o fomento..."</div>
-                  </div>
-                </td>
                 <td><span class="confidence">100% · Cálculo</span></td>
+                <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
-              <tr>
+              <tr class="ficha-row"
+                  data-source="0"
+                  data-campo="Vigência"
+                  data-valor="24 meses · 4 parcelas"
+                  data-metodo="Extração documental (Regex + IA)"
+                  data-doc="Edital 027/2025 + Proposta 12271/2025"
+                  data-local="Anexo II · Página 14"
+                  data-trecho="Prazo de execução de até 24 meses, com desembolso previsto em 4 parcelas semestrais."
+                  data-confianca="97%"
+                  data-validacao="Dentro do limite máximo do edital">
                 <td><div class="cell-title">Vigência</div></td>
                 <td><div class="cell-title">24 meses · 4 parcelas</div></td>
-                <td>
-                  <div class="source-box">
-                    <div class="source-origin">Edital 027/2025 (Anexo II) + Proposta (p. 14)</div>
-                    <div class="source-excerpt">"Prazo de execução de até 24 meses..."</div>
-                  </div>
-                </td>
                 <td><span class="confidence">97% · Extraído</span></td>
+                <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
-              <tr>
+              <tr class="ficha-row"
+                  data-source="3"
+                  data-campo="Base legal"
+                  data-valor="Lei 10.973/2004 e Lei BA 14.315/2021"
+                  data-metodo="Base normativa homologada"
+                  data-doc="Base Normativa v2025.3"
+                  data-local="Preâmbulo padrão · Bloco 01"
+                  data-trecho="Legislação federal e estadual de incentivo à ciência, tecnologia e inovação."
+                  data-confianca="100%"
+                  data-validacao="Norma vigente confirmada">
                 <td><div class="cell-title">Base legal</div></td>
                 <td><div class="cell-title">Lei 10.973/2004 e Lei BA 14.315/2021</div></td>
-                <td>
-                  <div class="source-box">
-                    <div class="source-origin">Base Normativa v2025.3 + Preâmbulo</div>
-                    <div class="source-excerpt">"Legislação estadual de incentivo à inovação..."</div>
-                  </div>
-                </td>
                 <td><span class="confidence">100% · Norma</span></td>
+                <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
-              <tr>
+              <tr class="ficha-row"
+                  data-source="3"
+                  data-campo="SEI e Empenho"
+                  data-valor="SEI 084.0512.2026.0001428-91 · NE 2026NE000842"
+                  data-metodo="Preenchido pelo Gestor"
+                  data-doc="Registro administrativo FAPESB"
+                  data-local="Ata 44/2026 · Dotação 28.301"
+                  data-trecho="Autorização da Diretoria Executiva (Ata 44/2026) e reserva orçamentária emitida."
+                  data-confianca="100%"
+                  data-validacao="Confirmado manualmente pelo gestor">
                 <td><div class="cell-title">SEI e Empenho</div></td>
                 <td>
                   <div class="cell-title mono">SEI 084.0512.2026.0001428-91</div>
                   <div class="mono">NE 2026NE000842 · Dot. 28.301</div>
                 </td>
-                <td>
-                  <div class="source-box">
-                    <div class="source-origin">Informado pelo Gestor FAPESB</div>
-                    <div class="source-excerpt">"Autorização Diretoria (Ata 44/2026) e reserva..."</div>
-                  </div>
-                </td>
                 <td><span class="confidence">100% · Gestor</span></td>
+                <td><span class="tag tag--accent">Revisar</span></td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
+
+      <aside class="panel detail-panel" aria-label="Detalhes do campo selecionado">
+        <div class="panel-header">
+          <span class="panel-title">Detalhes do campo</span>
+          <span class="mono" id="detail-badge" style="color: var(--ink-faint);">—</span>
+        </div>
+        <div id="detail-empty" class="detail-empty">
+          Aguardando extração ou seleção de um campo.
+        </div>
+        <div id="detail-content" class="detail-list" hidden>
+          <div class="detail-row">
+            <div class="detail-label">Campo</div>
+            <div class="detail-value" id="d-campo" style="font-weight: 600;"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Valor coletado</div>
+            <div class="detail-value" id="d-valor"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Método de obtenção</div>
+            <div class="detail-value" id="d-metodo"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Documento de origem</div>
+            <div class="detail-value" id="d-doc"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Página / Seção</div>
+            <div class="detail-value mono" id="d-local"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Trecho literal</div>
+            <div class="detail-excerpt" id="d-trecho"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Confiança e validação</div>
+            <div class="detail-value" id="d-validacao"></div>
+          </div>
+        </div>
+      </aside>
     </section>
   </main>
+
+  <script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('.ficha-row'));
+      const chips = Array.from(document.querySelectorAll('.source-chip'));
+      const counterEl = document.getElementById('fields-counter');
+      const statusEl = document.getElementById('overall-status');
+      const timerEl = document.getElementById('extraction-timer');
+      const progressFill = document.getElementById('progress-fill');
+      const nextBtn = document.getElementById('next-btn');
+      const replayBtn = document.getElementById('replay-btn');
+
+      const detailEmpty = document.getElementById('detail-empty');
+      const detailContent = document.getElementById('detail-content');
+      const detailBadge = document.getElementById('detail-badge');
+      const dCampo = document.getElementById('d-campo');
+      const dValor = document.getElementById('d-valor');
+      const dMetodo = document.getElementById('d-metodo');
+      const dDoc = document.getElementById('d-doc');
+      const dLocal = document.getElementById('d-local');
+      const dTrecho = document.getElementById('d-trecho');
+      const dValidacao = document.getElementById('d-validacao');
+
+      let timers = [];
+
+      function selectRow(row) {
+        rows.forEach((r) => r.classList.remove('is-selected'));
+        row.classList.add('is-selected');
+        detailEmpty.hidden = true;
+        detailContent.hidden = false;
+        detailBadge.textContent = row.dataset.confianca;
+        dCampo.textContent = row.dataset.campo;
+        dValor.textContent = row.dataset.valor;
+        dMetodo.textContent = row.dataset.metodo;
+        dDoc.textContent = row.dataset.doc;
+        dLocal.textContent = row.dataset.local;
+        dTrecho.textContent = '"' + row.dataset.trecho + '"';
+        dValidacao.textContent = row.dataset.validacao;
+      }
+
+      rows.forEach((row) => {
+        row.addEventListener('click', () => {
+          if (!row.classList.contains('is-extracted')) return;
+          selectRow(row);
+        });
+      });
+
+      function setChipState(index, state, label) {
+        const chip = chips[index];
+        if (!chip) return;
+        chip.classList.remove('is-reading', 'is-done');
+        const tag = chip.querySelector('.tag');
+        tag.classList.remove('tag--accent', 'tag--ok');
+        if (state === 'reading') {
+          chip.classList.add('is-reading');
+          tag.classList.add('tag--accent');
+        } else if (state === 'done') {
+          chip.classList.add('is-done');
+          tag.classList.add('tag--ok');
+        }
+        tag.textContent = label;
+      }
+
+      function runExtraction() {
+        timers.forEach(clearTimeout);
+        timers = [];
+
+        rows.forEach((r) => r.classList.remove('is-extracted', 'is-just-arrived', 'is-selected'));
+        chips.forEach((_, idx) => setChipState(idx, 'idle', 'Aguardando'));
+
+        counterEl.textContent = '00 / 08';
+        progressFill.style.width = '0%';
+        timerEl.textContent = 'Em andamento...';
+        statusEl.textContent = 'Extraindo fontes...';
+        statusEl.className = 'tag tag--accent';
+        nextBtn.classList.add('is-disabled');
+        detailEmpty.hidden = false;
+        detailContent.hidden = true;
+        detailBadge.textContent = '—';
+
+        const stepMs = 420;
+
+        rows.forEach((row, index) => {
+          const t = setTimeout(() => {
+            const srcIdx = Number(row.dataset.source);
+            setChipState(srcIdx, 'reading', 'Lendo');
+
+            row.classList.add('is-extracted', 'is-just-arrived');
+            setTimeout(() => row.classList.remove('is-just-arrived'), 600);
+
+            const doneCount = index + 1;
+            counterEl.textContent = String(doneCount).padStart(2, '0') + ' / 08';
+            progressFill.style.width = Math.round((doneCount / rows.length) * 100) + '%';
+
+            if (index === 0) {
+              selectRow(row);
+            }
+
+            const hasMoreForSource = rows.slice(index + 1).some((r) => Number(r.dataset.source) === srcIdx);
+            if (!hasMoreForSource) {
+              setChipState(srcIdx, 'done', 'OK');
+            }
+
+            if (doneCount === rows.length) {
+              chips.forEach((_, idx) => setChipState(idx, 'done', 'OK'));
+              timerEl.textContent = 'Concluído · 3,4 s';
+              statusEl.textContent = 'Aguardando confirmação';
+              nextBtn.classList.remove('is-disabled');
+            }
+          }, (index + 1) * stepMs);
+
+          timers.push(t);
+        });
+      }
+
+      replayBtn.addEventListener('click', runExtraction);
+      runExtraction();
+    })();
+  </script>
 </body>
 </html>
