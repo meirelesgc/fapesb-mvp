@@ -1,0 +1,49 @@
+sequenceDiagram
+    autonumber
+    actor G as Gestor FAPESB
+    participant M as Módulo de Geração
+    participant IA as Camada de IA
+    box rgb(238, 245, 245) Outros módulos FAPESB · fontes da Ficha
+        participant ED as Módulo de Editais<br/>e Propostas
+        participant AC as Módulo de<br/>Gestão de Acesso
+        participant AJ as Ajuste orçamentário<br/>(MOD-01)
+        participant BN as Base normativa<br/>(Procuradoria)
+    end
+
+    Note over G,M: Parte operacional e consultas · João
+    G->>M: Acessa o módulo
+    M->>AC: Valida credencial e perfil (INT-007)
+    M->>ED: Consulta editais vigentes (INT-001)
+    ED-->>M: Editais e resultado da seleção
+    M-->>G: Exibe lista de editais vigentes
+    G->>M: Seleciona um edital
+    M->>ED: Consulta projetos aprovados
+    ED-->>M: Projetos aprovados com orçamento por item
+    M-->>G: Exibe lista de projetos aprovados
+    G->>M: Seleciona um projeto aprovado para iniciar
+
+    Note over M,BN: Coleta das fontes da Ficha
+    par Edital e proposta
+        M->>ED: Pede edital vigente, minuta padrão e proposta
+        ED-->>M: Dados estruturados + PDFs
+    and Cadastros
+        M->>AC: Pede cadastro da executora e das pessoas
+        AC-->>M: CNPJ, razão social, representante
+    and Orçamento
+        M->>AJ: Pede orçamento da última rodada aprovada
+        AJ-->>M: Itens, valores aprovados e contrapartida
+    and Normas
+        M->>BN: Pede normas e cláusulas vigentes
+        BN-->>M: Base homologada (v2025.3)
+    end
+
+    Note over M,IA: Processamento · Alysson (testes com Jade)
+    M->>IA: Envia documentos e dados estruturados
+    IA-->>M: Retorna dados extraídos e trechos de origem
+    M-->>G: Exibe Ficha (valor + módulo de origem de cada campo)
+    G->>M: Informa dados complementares e confirma a Ficha
+    M->>M: Preenche campos protegidos e calcula anexos
+    M->>IA: Redige cláusulas com base na minuta padrão e normas
+    IA-->>M: Retorna minuta redigida
+    M->>M: Executa conferência automática
+    M-->>G: Exibe instrumento final e relatório de conformidade

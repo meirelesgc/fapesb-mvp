@@ -1069,3 +1069,61 @@ tbody tr:hover {
 body:has(.action-bar) main.container {
   padding-bottom: 120px;
 }
+
+/* Fontes da ficha com módulo de origem */
+.panel-hint {
+  font-weight: 400;
+  color: var(--ink-faint);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.sources-strip {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.source-chip {
+  border-bottom: 1px solid var(--border);
+}
+
+.source-chip:nth-child(3n) {
+  border-right: none;
+}
+
+.source-chip:nth-last-child(-n + 3) {
+  border-bottom: none;
+}
+
+.source-chip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.source-chip-mod,
+.source-mod {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.source-mod {
+  margin-top: 3px;
+}
+
+@media (max-width: 980px) {
+  .source-chip:nth-last-child(-n + 3) {
+    border-bottom: 1px solid var(--border);
+  }
+  .source-chip:last-child {
+    border-bottom: none;
+  }
+}
+
+.ficha-row .confidence,
+.source-mod {
+  white-space: nowrap;
+}

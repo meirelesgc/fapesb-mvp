@@ -1,11 +1,22 @@
 openapi: 3.0.3
 info:
   title: API do Módulo de Geração de Instrumentos · FAPESB (PoC v2)
-  version: 0.3.0-draft
-  description: >
+  version: 0.3.1-draft
+  description: |
     Especificação preliminar alinhada ao protótipo v2 e ao Padrão de Desenvolvimento v0.1.
     Utiliza recursos em kebab-case, campos em snake_case, identificadores UUIDv7,
     metadados padronizados, erros RFC 9457 e Idempotency-Key para ações assíncronas.
+
+    **Origem dos dados da Ficha.** O Módulo de Geração não cadastra dados próprios.
+    Cada fonte e cada campo da Ficha informam o módulo de origem (`modulo_origem`):
+
+    | `modulo_origem` | Sistema | O que fornece |
+    |---|---|---|
+    | `editais_propostas` | Módulo de gestão de editais e propostas (INT-001, API GET) | Edital vigente, minuta padrão, resultado, projeto aprovado e proposta |
+    | `gestao_acesso` | Módulo de gestão de acesso (INT-007) | Cadastros básicos de pessoas, instituições e unidades; sessão do gestor |
+    | `ajuste_orcamentario` | Ajuste orçamentário (MOD-01, etapa anterior) | Orçamento aprovado por item e contrapartida |
+    | `base_normativa` | Base normativa homologada pela Procuradoria Jurídica (F016) | Leis, decretos, normas e cláusulas padrão |
+    | `gestor` | Gestor FAPESB, preenchimento manual (REQ-116) | Processo SEI, nota de empenho, dotação, autorização e signatários |
 servers:
   - url: https://{servidor}/api/v1
     description: Ambiente da PoC (BFF FastAPI)
@@ -188,6 +199,10 @@ paths:
     post:
       operationId: extrair_ficha
       summary: Dispara ou reexecuta a extração progressiva das fontes
+      description: >
+        Consulta os módulos de origem (editais e propostas, gestão de acesso,
+        ajuste orçamentário e base normativa) e lê os documentos recebidos.
+        Os campos sem fonte ficam pendentes para o gestor (`modulo_origem: gestor`).
       tags: [Ficha e Extracao]
       parameters:
         - $ref: '#/components/parameters/InstrumentoId'
@@ -733,9 +748,18 @@ components:
             - em_analise_procuradoria
             - aprovado
 
+    ModuloOrigem:
+      type: string
+      description: >
+        Sistema que fornece o dado. `editais_propostas`: módulo de gestão de editais e propostas;
+        `gestao_acesso`: módulo de gestão de acesso; `ajuste_orcamentario`: ajuste orçamentário (MOD-01);
+        `base_normativa`: base homologada pela Procuradoria Jurídica; `gestor`: informado pelo gestor FAPESB.
+      enum: [editais_propostas, gestao_acesso, ajuste_orcamentario, base_normativa, gestor]
+      example: editais_propostas
+
     FonteExtracao:
       type: object
-      required: [codigo, nome, tipo, situacao]
+      required: [codigo, nome, tipo, modulo_origem, situacao]
       properties:
         codigo:
           type: string
@@ -745,7 +769,14 @@ components:
           example: Edital nº 027/2025
         tipo:
           type: string
-          enum: [pdf, json, tabela, norma]
+          enum: [pdf, json, tabela, norma, cadastro, manual]
+        modulo_origem:
+          $ref: '#/components/schemas/ModuloOrigem'
+        integracao:
+          type: string
+          nullable: true
+          description: Interface usada para obter a fonte
+          example: INT-001
         situacao:
           type: string
           enum: [aguardando, lendo, concluido, erro]
@@ -764,7 +795,7 @@ components:
 
     CampoFicha:
       type: object
-      required: [chave, rotulo, valor, metodo, status, documento, confianca]
+      required: [chave, rotulo, valor, metodo, status, modulo_origem, documento, confianca]
       properties:
         chave:
           type: string
@@ -777,6 +808,12 @@ components:
         metodo:
           type: string
           enum: [api, regex, llm, calculo, norma, gestor]
+        modulo_origem:
+          $ref: '#/components/schemas/ModuloOrigem'
+        fonte_codigo:
+          type: string
+          description: Código da FonteExtracao de onde o valor saiu
+          example: proposta_12271_2025
         status:
           type: string
           enum: [pronto, revisar, bloqueado]

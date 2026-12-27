@@ -79,7 +79,7 @@
 
     <section class="extraction-panel" aria-label="Leitura das fontes">
       <div class="extraction-head">
-        <span class="panel-title">Extração das fontes</span>
+        <span class="panel-title">Extração das fontes <span class="panel-hint">· dados vindos de outros módulos da FAPESB</span></span>
         <span class="mono" id="extraction-timer" style="color: var(--ink-faint);">Em andamento...</span>
       </div>
       <div class="extraction-progress-track">
@@ -87,19 +87,45 @@
       </div>
       <div class="sources-strip">
         <div class="source-chip" data-source="0">
-          <span class="source-chip-name">Edital nº 027/2025</span>
+          <span class="source-chip-text">
+            <span class="source-chip-mod">Módulo de Editais e Propostas</span>
+            <span class="source-chip-name">Edital nº 027/2025</span>
+          </span>
           <span class="tag">Aguardando</span>
         </div>
         <div class="source-chip" data-source="1">
-          <span class="source-chip-name">Proposta nº 12271/2025</span>
+          <span class="source-chip-text">
+            <span class="source-chip-mod">Módulo de Editais e Propostas</span>
+            <span class="source-chip-name">Proposta nº 12271/2025</span>
+          </span>
           <span class="tag">Aguardando</span>
         </div>
         <div class="source-chip" data-source="2">
-          <span class="source-chip-name">Orçamento Aprovado</span>
+          <span class="source-chip-text">
+            <span class="source-chip-mod">Módulo de Gestão de Acesso</span>
+            <span class="source-chip-name">Cadastro de instituições</span>
+          </span>
           <span class="tag">Aguardando</span>
         </div>
         <div class="source-chip" data-source="3">
-          <span class="source-chip-name">Base Normativa v2025.3</span>
+          <span class="source-chip-text">
+            <span class="source-chip-mod">Ajuste orçamentário · MOD-01</span>
+            <span class="source-chip-name">Orçamento aprovado · Rodada 2</span>
+          </span>
+          <span class="tag">Aguardando</span>
+        </div>
+        <div class="source-chip" data-source="4">
+          <span class="source-chip-text">
+            <span class="source-chip-mod">Procuradoria Jurídica</span>
+            <span class="source-chip-name">Base Normativa v2025.3</span>
+          </span>
+          <span class="tag">Aguardando</span>
+        </div>
+        <div class="source-chip" data-source="5">
+          <span class="source-chip-text">
+            <span class="source-chip-mod">Gestor FAPESB</span>
+            <span class="source-chip-name">Dados complementares</span>
+          </span>
           <span class="tag">Aguardando</span>
         </div>
       </div>
@@ -115,34 +141,36 @@
           <table>
             <thead>
               <tr>
-                <th style="width: 24%;">Campo</th>
-                <th style="width: 44%;">Valor</th>
-                <th style="width: 18%;">Origem</th>
+                <th style="width: 20%;">Campo</th>
+                <th style="width: 38%;">Valor</th>
+                <th style="width: 28%;">Origem</th>
                 <th style="width: 14%;">Status</th>
               </tr>
             </thead>
             <tbody id="ficha-tbody">
               <tr class="ficha-row"
-                  data-source="1"
+                  data-source="2"
+                  data-modulo="Módulo de Gestão de Acesso"
                   data-campo="Executora"
                   data-valor="MYAPPNOW Tecnologia Ltda. (28.419.502/0001-14)"
-                  data-metodo="Cadastro estruturado"
-                  data-doc="Proposta nº 12271/2025"
-                  data-local="Seção 1.2 · Identificação"
-                  data-trecho="Proponente executora: MYAPPNOW Tecnologia Ltda., inscrita no CNPJ sob o nº 28.419.502/0001-14."
+                  data-metodo="Dado estruturado (API)"
+                  data-doc="Cadastro de instituições · INT-007"
+                  data-local="Registro CNPJ 28.419.502/0001-14"
+                  data-trecho="Razão social: MYAPPNOW Tecnologia Ltda. · CNPJ 28.419.502/0001-14 · situação ativa."
                   data-confianca="99%"
-                  data-validacao="Conferido com cadastro oficial">
+                  data-validacao="Confrontado com a Proposta nº 12271/2025 (Seção 1.2)">
                 <td><div class="cell-title">Executora</div></td>
                 <td>
                   <div class="cell-title">MYAPPNOW Tecnologia Ltda.</div>
                   <div class="mono">28.419.502/0001-14</div>
                 </td>
-                <td><span class="confidence">99% · Direto</span></td>
+                <td><span class="confidence">99% · Direto</span><div class="source-mod">Gestão de Acesso</div></td>
                 <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
               <tr class="ficha-row"
                   data-source="1"
+                  data-modulo="Módulo de Editais e Propostas"
                   data-campo="ICT Parceira"
                   data-valor="UESC — Universidade Estadual de Santa Cruz"
                   data-metodo="Extração documental (IA)"
@@ -153,12 +181,13 @@
                   data-validacao="Trecho literal verificado no documento">
                 <td><div class="cell-title">ICT Parceira</div></td>
                 <td><div class="cell-title">UESC</div></td>
-                <td><span class="confidence">98% · Extraído</span></td>
+                <td><span class="confidence">98% · Extraído</span><div class="source-mod">Editais e Propostas</div></td>
                 <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
               <tr class="ficha-row"
                   data-source="0"
+                  data-modulo="Módulo de Editais e Propostas"
                   data-campo="Objeto"
                   data-valor="Módulo de Monitoramento (Contratos 4.0)"
                   data-metodo="Extração documental (IA)"
@@ -169,44 +198,47 @@
                   data-validacao="Consistente entre Edital e Proposta">
                 <td><div class="cell-title">Objeto</div></td>
                 <td><div class="cell-title">Módulo de Monitoramento (Contratos 4.0)</div></td>
-                <td><span class="confidence">96% · Extraído</span></td>
+                <td><span class="confidence">96% · Extraído</span><div class="source-mod">Editais e Propostas</div></td>
                 <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
               <tr class="ficha-row"
-                  data-source="2"
+                  data-source="3"
+                  data-modulo="Ajuste orçamentário (MOD-01)"
                   data-campo="Valor global"
                   data-valor="R$ 1.485.000,00"
                   data-metodo="Planilha estruturada"
-                  data-doc="Orçamento Aprovado · Rodada 2"
+                  data-doc="Orçamento aprovado · Rodada 2"
                   data-local="Quadro resumo · Linha 14"
                   data-trecho="Total aprovado após ajuste técnico-financeiro: R$ 1.485.000,00."
                   data-confianca="100%"
                   data-validacao="Precedência aplicada (Orçamento aprovado)">
                 <td><div class="cell-title">Valor global</div></td>
                 <td><div class="cell-title mono">R$ 1.485.000,00</div></td>
-                <td><span class="confidence">100% · Cálculo</span></td>
+                <td><span class="confidence">100% · Cálculo</span><div class="source-mod">Ajuste orçamentário</div></td>
                 <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
               <tr class="ficha-row"
-                  data-source="2"
+                  data-source="3"
+                  data-modulo="Ajuste orçamentário (MOD-01) + Edital"
                   data-campo="Contrapartida"
                   data-valor="R$ 148.500,00 (10%)"
                   data-metodo="Cálculo determinístico"
-                  data-doc="Edital 027/2025 + Orçamento"
+                  data-doc="Orçamento aprovado + Edital 027/2025 (regra)"
                   data-local="Cláusula 6.4 · Anexo financeiro"
                   data-trecho="Contrapartida financeira mínima de 10% sobre o valor total do fomento aprovado."
                   data-confianca="100%"
                   data-validacao="Regra do edital aplicada sobre o valor global">
                 <td><div class="cell-title">Contrapartida</div></td>
                 <td><div class="cell-title mono">R$ 148.500,00 (10%)</div></td>
-                <td><span class="confidence">100% · Cálculo</span></td>
+                <td><span class="confidence">100% · Cálculo</span><div class="source-mod">Ajuste orçamentário</div></td>
                 <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
               <tr class="ficha-row"
                   data-source="0"
+                  data-modulo="Módulo de Editais e Propostas"
                   data-campo="Vigência"
                   data-valor="24 meses · 4 parcelas"
                   data-metodo="Extração documental (Regex + IA)"
@@ -217,12 +249,13 @@
                   data-validacao="Dentro do limite máximo do edital">
                 <td><div class="cell-title">Vigência</div></td>
                 <td><div class="cell-title">24 meses · 4 parcelas</div></td>
-                <td><span class="confidence">97% · Extraído</span></td>
+                <td><span class="confidence">97% · Extraído</span><div class="source-mod">Editais e Propostas</div></td>
                 <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
               <tr class="ficha-row"
-                  data-source="3"
+                  data-source="4"
+                  data-modulo="Base normativa · Procuradoria Jurídica"
                   data-campo="Base legal"
                   data-valor="Lei 10.973/2004 e Lei BA 14.315/2021"
                   data-metodo="Base normativa homologada"
@@ -233,16 +266,17 @@
                   data-validacao="Norma vigente confirmada">
                 <td><div class="cell-title">Base legal</div></td>
                 <td><div class="cell-title">Lei 10.973/2004 e Lei BA 14.315/2021</div></td>
-                <td><span class="confidence">100% · Norma</span></td>
+                <td><span class="confidence">100% · Norma</span><div class="source-mod">Base normativa</div></td>
                 <td><span class="tag tag--ok">Pronto</span></td>
               </tr>
 
               <tr class="ficha-row"
-                  data-source="3"
+                  data-source="5"
+                  data-modulo="Gestor FAPESB (manual)"
                   data-campo="SEI e Empenho"
                   data-valor="SEI 084.0512.2026.0001428-91 · NE 2026NE000842"
                   data-metodo="Preenchido pelo Gestor"
-                  data-doc="Registro administrativo FAPESB"
+                  data-doc="Informado pelo gestor (REQ-116)"
                   data-local="Ata 44/2026 · Dotação 28.301"
                   data-trecho="Autorização da Diretoria Executiva (Ata 44/2026) e reserva orçamentária emitida."
                   data-confianca="100%"
@@ -252,7 +286,7 @@
                   <div class="cell-title mono">SEI 084.0512.2026.0001428-91</div>
                   <div class="mono">NE 2026NE000842 · Dot. 28.301</div>
                 </td>
-                <td><span class="confidence">100% · Gestor</span></td>
+                <td><span class="confidence">100% · Gestor</span><div class="source-mod">Gestor FAPESB</div></td>
                 <td><span class="tag tag--accent">Revisar</span></td>
               </tr>
             </tbody>
@@ -280,6 +314,10 @@
           <div class="detail-row">
             <div class="detail-label">Método de obtenção</div>
             <div class="detail-value" id="d-metodo"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Módulo de origem</div>
+            <div class="detail-value" id="d-modulo" style="font-weight: 600;"></div>
           </div>
           <div class="detail-row">
             <div class="detail-label">Documento de origem</div>
@@ -330,6 +368,7 @@
       const dCampo = document.getElementById('d-campo');
       const dValor = document.getElementById('d-valor');
       const dMetodo = document.getElementById('d-metodo');
+      const dModulo = document.getElementById('d-modulo');
       const dDoc = document.getElementById('d-doc');
       const dLocal = document.getElementById('d-local');
       const dTrecho = document.getElementById('d-trecho');
@@ -346,6 +385,7 @@
         dCampo.textContent = row.dataset.campo;
         dValor.textContent = row.dataset.valor;
         dMetodo.textContent = row.dataset.metodo;
+        dModulo.textContent = row.dataset.modulo;
         dDoc.textContent = row.dataset.doc;
         dLocal.textContent = row.dataset.local;
         dTrecho.textContent = '"' + row.dataset.trecho + '"';
@@ -382,7 +422,7 @@
         rows.forEach((r) => r.classList.remove('is-extracted', 'is-just-arrived', 'is-selected'));
         chips.forEach((_, idx) => setChipState(idx, 'idle', 'Aguardando'));
 
-        counterEl.textContent = '00 / 08';
+        counterEl.textContent = '00 / ' + String(rows.length).padStart(2, '0');
         progressFill.style.width = '0%';
         timerEl.textContent = 'Em andamento...';
         statusEl.textContent = 'Extraindo fontes...';
@@ -403,7 +443,7 @@
             setTimeout(() => row.classList.remove('is-just-arrived'), 600);
 
             const doneCount = index + 1;
-            counterEl.textContent = String(doneCount).padStart(2, '0') + ' / 08';
+            counterEl.textContent = String(doneCount).padStart(2, '0') + ' / ' + String(rows.length).padStart(2, '0');
             progressFill.style.width = Math.round((doneCount / rows.length) * 100) + '%';
 
             if (index === 0) {

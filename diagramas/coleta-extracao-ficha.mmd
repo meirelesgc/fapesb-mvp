@@ -1,0 +1,55 @@
+flowchart TD
+    M["Minuta padrão do edital<br/><small>Módulo de Editais e Propostas</small>"]
+    D1["Regex: captura marcadores explícitos"]
+    D2["IA: identifica lacunas sem marcação"]
+    MAP["Mapa de campos a preencher"]
+    G{"Motor de Gavetas<br/>(define o método por campo)"}
+
+    M --> D1 & D2
+    D1 --> MAP
+    D2 --> MAP
+    MAP --> G
+
+    subgraph FONTES["Fontes estruturadas · outros módulos FAPESB"]
+        direction LR
+        ED["Módulo de Editais e Propostas<br/><small>INT-001 · regras do edital, projeto, proponente</small>"]
+        AC["Módulo de Gestão de Acesso<br/><small>INT-007 · cadastro de instituições e pessoas</small>"]
+        AJ["Ajuste orçamentário · MOD-01<br/><small>orçamento aprovado por item, contrapartida</small>"]
+        BN["Base normativa homologada<br/><small>Procuradoria Jurídica · leis e cláusulas</small>"]
+    end
+
+    DOC["Documentos em PDF<br/><small>edital, retificações, proposta e plano de trabalho<br/>· Módulo de Editais e Propostas</small>"]
+    MAN["Preenchimento manual pelo gestor<br/><small>SEI, empenho, dotação, signatários</small>"]
+
+    G -- "Existe em sistema" --> FONTES
+    G -- "Vem de documento" --> DOC
+    G -- "Dado complementar" --> MAN
+
+    subgraph PIPE["Processamento documental"]
+        TXT["Extração de texto e OCR"]
+        RX["Regex: padrões fixos<br/>(CNPJ, CPF, datas, valores)"]
+        LLM["IA: extração agrupada por documento"]
+        CHK["Conferência literal do trecho no documento"]
+        TXT --> RX
+        RX -- "Não encontrado ou ambíguo" --> LLM
+        LLM --> CHK
+    end
+
+    DOC --> TXT
+    NORM["Normalização e validação de formato<br/><small>confronto entre fontes · precedência RN-037</small>"]
+    FONTES --> NORM
+    RX -- "Match único" --> NORM
+    CHK -- "Zera confiança se trecho não existe" --> NORM
+    LLM -- "Não encontrado" --> MAN
+
+    OUT["Ficha Rascunho<br/><small>valor, módulo de origem, método, trecho, confiança</small>"]
+    NORM --> OUT
+    MAN --> OUT
+
+    classDef fonte fill:#eef5f5,stroke:#0c4a52,color:#0c4a52
+    classDef saida fill:#161614,stroke:#161614,color:#ffffff
+    classDef gestor fill:#fbf6ec,stroke:#8a5a14,color:#8a5a14
+    class ED,AC,AJ,BN,DOC,M fonte
+    class OUT saida
+    class MAN gestor
+    style FONTES fill:#ffffff,stroke:#0c4a52,stroke-dasharray:4 3
