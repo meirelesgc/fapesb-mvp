@@ -54,7 +54,7 @@
       <div class="header-actions">
         <a class="btn btn--subtle" href="aprovados.html">← Aprovados</a>
         <button class="btn" id="replay-btn" type="button">Reexecutar extração</button>
-        <a class="btn btn--primary is-disabled" id="next-btn" href="instrumento.html">Gerar minuta →</a>
+        <a class="btn btn--primary is-disabled js-next" id="next-btn" href="instrumento.html">Gerar minuta →</a>
       </div>
     </div>
 
@@ -302,6 +302,17 @@
     </section>
   </main>
 
+  <div class="action-bar" aria-label="Ações da ficha">
+    <div class="action-bar-inner">
+      <div class="action-bar-label"><strong>Ficha de Contratação</strong> · confira os campos antes de gerar a minuta</div>
+      <div class="header-actions">
+        <a class="btn btn--subtle" href="aprovados.html">← Aprovados</a>
+        <a class="btn btn--primary is-disabled js-next" href="instrumento.html">Gerar minuta →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="action-bar.js"></script>
   <script>
     (function () {
       const rows = Array.from(document.querySelectorAll('.ficha-row'));
@@ -310,7 +321,7 @@
       const statusEl = document.getElementById('overall-status');
       const timerEl = document.getElementById('extraction-timer');
       const progressFill = document.getElementById('progress-fill');
-      const nextBtn = document.getElementById('next-btn');
+      const nextBtns = document.querySelectorAll('.js-next');
       const replayBtn = document.getElementById('replay-btn');
 
       const detailEmpty = document.getElementById('detail-empty');
@@ -376,7 +387,7 @@
         timerEl.textContent = 'Em andamento...';
         statusEl.textContent = 'Extraindo fontes...';
         statusEl.className = 'tag tag--accent';
-        nextBtn.classList.add('is-disabled');
+        nextBtns.forEach((b) => b.classList.add('is-disabled'));
         detailEmpty.hidden = false;
         detailContent.hidden = true;
         detailBadge.textContent = '—';
@@ -408,7 +419,7 @@
               chips.forEach((_, idx) => setChipState(idx, 'done', 'OK'));
               timerEl.textContent = 'Concluído · 3,4 s';
               statusEl.textContent = 'Aguardando confirmação';
-              nextBtn.classList.remove('is-disabled');
+              nextBtns.forEach((b) => b.classList.remove('is-disabled'));
             }
           }, (index + 1) * stepMs);
 
